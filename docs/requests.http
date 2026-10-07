@@ -1,0 +1,111 @@
+### Richieste di esempio (estensione "REST Client" di VS Code, oppure copiale in Postman/Insomnia)
+### Prima avvia le API:  npm run start:demo   (oppure  npm start  con MongoDB attivo)
+
+@base = http://localhost:3000/api
+
+### Stato del servizio
+GET http://localhost:3000/health
+
+### --- UTENTI -------------------------------------------------------------
+### Crea un utente (201 + Location)
+# @name createUser
+POST {{base}}/users
+Content-Type: application/json
+
+{ "email": "andrea@example.com", "name": "Andrea", "surname": "Viani" }
+
+###
+@userId = {{createUser.response.body.id}}
+
+### Elenco utenti
+GET {{base}}/users?page=1&limit=10
+
+### Dettaglio
+GET {{base}}/users/{{userId}}
+
+### Modifica parziale
+PATCH {{base}}/users/{{userId}}
+Content-Type: application/json
+
+{ "surname": "Rossi" }
+
+### Sostituzione completa
+PUT {{base}}/users/{{userId}}
+Content-Type: application/json
+
+{ "email": "andrea@example.com", "name": "Andrea", "surname": "Viani" }
+
+### --- OBIETTIVI PREDEFINITI (sola lettura) ---------------------------------
+# @name goals
+GET {{base}}/goals
+
+###
+GET {{base}}/goals?category=mindfulness
+
+###
+@goalA = {{goals.response.body.$[0].id}}
+@goalB = {{goals.response.body.$[1].id}}
+
+### --- INTERVALLI -----------------------------------------------------------
+### Crea un intervallo con un obiettivo
+# @name createInterval
+POST {{base}}/intervals
+Content-Type: application/json
+
+{ "startDate": "2026-10-01", "endDate": "2026-10-31", "user": "{{userId}}", "goals": ["{{goalA}}"] }
+
+###
+@intervalId = {{createInterval.response.body.id}}
+
+### Associa un altro obiettivo
+PUT {{base}}/intervals/{{intervalId}}/goals/{{goalB}}
+
+### Obiettivi dell'intervallo
+GET {{base}}/intervals/{{intervalId}}/goals
+
+### Rimuove l'associazione
+DELETE {{base}}/intervals/{{intervalId}}/goals/{{goalB}}
+
+### --- FILTRI ---------------------------------------------------------------
+### Tutti gli intervalli
+GET {{base}}/intervals
+
+### Che includono un obiettivo
+GET {{base}}/intervals?goals={{goalA}}
+
+### Che includono TUTTI gli obiettivi (default) oppure ALMENO UNO (match=any)
+GET {{base}}/intervals?goals={{goalA}},{{goalB}}&match=any
+
+### Per data di inizio e di fine
+GET {{base}}/intervals?startDate=2026-10-01&endDate=2026-12-31
+
+### Combinati, per un utente
+GET {{base}}/intervals?user={{userId}}&goals={{goalA}}&startDate=2026-10-01
+
+### Intervalli di un utente (risorsa annidata)
+GET {{base}}/users/{{userId}}/intervals
+
+### --- MODIFICA ED ELIMINAZIONE --------------------------------------------
+PATCH {{base}}/intervals/{{intervalId}}
+Content-Type: application/json
+
+{ "endDate": "2026-11-15" }
+
+###
+DELETE {{base}}/intervals/{{intervalId}}
+
+### Elimina l'utente (e i suoi intervalli)
+DELETE {{base}}/users/{{userId}}
+
+### --- ERRORI DA PROVARE ---------------------------------------------------
+### 400: fine prima dell'inizio
+POST {{base}}/intervals
+Content-Type: application/json
+
+{ "startDate": "2026-10-31", "endDate": "2026-10-01", "user": "{{userId}}" }
+
+### 400: tentativo di NoSQL injection
+GET {{base}}/intervals?user[$ne]=x
+
+### 404
+GET {{base}}/users/64b7f0f0f0f0f0f0f0f0f0f0

@@ -1,0 +1,79 @@
+=== 1. Utente ===
+
+POST /api/users
+  corpo: {"email":"demo.1791385217246@example.com","name":"Andrea","surname":"Viani"}
+  → 201 Created  (Location: /api/users/6ac65e819832039d9ec49924)
+  {"email":"demo.1791385217246@example.com","name":"Andrea","surname":"Viani","createdAt":"2026-10-07T15:00:17.293Z","updatedAt":"2026-10-07T15:00:17.293Z","id":"6ac65e819832039d9ec49924"}
+
+PATCH /api/users/6ac65e819832039d9ec49924
+  corpo: {"surname":"Rossi"}
+  → 200 OK
+  {"email":"demo.1791385217246@example.com","name":"Andrea","surname":"Rossi","createdAt":"2026-10-07T15:00:17.293Z","updatedAt":"2026-10-07T15:00:17.306Z","id":"6ac65e819832039d9ec49924"}
+
+POST /api/users
+  corpo: {"email":"demo.1791385217246@example.com","name":"Doppione","surname":"Email"}
+  → 409 Conflict
+  {"error":{"status":409,"message":"Esiste già un utente con questa email"}}
+
+=== 2. Obiettivi predefiniti ===
+
+GET /api/goals?category=mindfulness
+  → 200 OK  (X-Total-Count: 2)
+  [{"title":"Meditare 10 minuti al giorno","category":"mindfulness","coins":10,"createdAt":"2026-10-07T15:00:11.467Z","description":"Una sessione quotidiana di almeno 10 minuti.","updatedAt":"2026-10-07T15:00:11.467Z","id":"6ac65e7b8563cb0d1a0088e9"},{"title":"Respirazione consapevole","category":"mindfulness","coins":5,"createdAt":"2026-10-07T15:00:11.467Z","description":"Tre pause di respirazione 
+
+GET /api/goals?category=salute
+  → 200 OK  (X-Total-Count: 3)
+  [{"title":"Camminata di 30 minuti","category":"salute","coins":10,"createdAt":"2026-10-07T15:00:11.467Z","description":"Muoversi all'aria aperta ogni giorno.","updatedAt":"2026-10-07T15:00:11.467Z","id":"6ac65e7b8563cb0d1a0088e6"},{"title":"Dormire almeno 7 ore","category":"salute","coins":8,"createdAt":"2026-10-07T15:00:11.467Z","description":"Riposare in modo regolare per sentirsi più energici."
+
+=== 3. Intervallo di ottobre con un obiettivo ===
+
+POST /api/intervals
+  corpo: {"startDate":"2026-10-01","endDate":"2026-10-31","user":"6ac65e819832039d9ec49924","goals":["6ac65e7b8563cb0d1a0088e9"]}
+  → 201 Created  (Location: /api/intervals/6ac65e819832039d9ec49926)
+  {"startDate":"2026-10-01T00:00:00.000Z","endDate":"2026-10-31T00:00:00.000Z","user":"6ac65e819832039d9ec49924","goals":[{"title":"Meditare 10 minuti al giorno","category":"mindfulness","coins":10,"createdAt":"2026-10-07T15:00:11.467Z","description":"Una sessione quotidiana di almeno 10 minuti.","updatedAt":"2026-10-07T15:00:11.467Z","id":"6ac65e7b8563cb0d1a0088e9"}],"createdAt":"2026-10-07T15:00:1
+
+=== 4. Associare un altro obiettivo all'intervallo ===
+
+PUT /api/intervals/6ac65e819832039d9ec49926/goals/6ac65e7b8563cb0d1a0088e6
+  → 200 OK
+  {"startDate":"2026-10-01T00:00:00.000Z","endDate":"2026-10-31T00:00:00.000Z","user":"6ac65e819832039d9ec49924","goals":[{"title":"Meditare 10 minuti al giorno","category":"mindfulness","coins":10,"createdAt":"2026-10-07T15:00:11.467Z","description":"Una sessione quotidiana di almeno 10 minuti.","updatedAt":"2026-10-07T15:00:11.467Z","id":"6ac65e7b8563cb0d1a0088e9"},{"title":"Camminata di 30 minuti
+
+=== 5. Filtri ===
+
+GET /api/intervals?goals=6ac65e7b8563cb0d1a0088e9,6ac65e7b8563cb0d1a0088e6&startDate=2026-10-01
+  → 200 OK  (X-Total-Count: 1)
+  [{"startDate":"2026-10-01T00:00:00.000Z","endDate":"2026-10-31T00:00:00.000Z","user":"6ac65e819832039d9ec49924","goals":[{"title":"Meditare 10 minuti al giorno","category":"mindfulness","coins":10,"createdAt":"2026-10-07T15:00:11.467Z","description":"Una sessione quotidiana di almeno 10 minuti.","updatedAt":"2026-10-07T15:00:11.467Z","id":"6ac65e7b8563cb0d1a0088e9"},{"title":"Camminata di 30 minut
+
+GET /api/intervals?goals=6ac65e7b8563cb0d1a0088ef
+  → 200 OK  (X-Total-Count: 0)
+  []
+
+GET /api/intervals?startDate=2027-01-01
+  → 200 OK  (X-Total-Count: 0)
+  []
+
+=== 6. Errori ===
+
+POST /api/intervals
+  corpo: {"startDate":"2026-10-31","endDate":"2026-10-01","user":"6ac65e819832039d9ec49924"}
+  → 400 Bad Request
+  {"error":{"status":400,"message":"Dati non validi","details":[{"field":"endDate","message":"La data di fine non può precedere la data di inizio"}]}}
+
+GET /api/users/64b7f0f0f0f0f0f0f0f0f0f0
+  → 404 Not Found
+  {"error":{"status":404,"message":"Utente non trovato"}}
+
+GET /api/intervals?user[$ne]=x
+  → 400 Bad Request
+  {"error":{"status":400,"message":"Dati non validi","details":[{"field":"(richiesta)","message":"Unrecognized key: \"user[$ne]\""}]}}
+
+=== 7. Pulizia ===
+
+DELETE /api/intervals/6ac65e819832039d9ec49926/goals/6ac65e7b8563cb0d1a0088e6
+  → 204 No Content
+
+DELETE /api/intervals/6ac65e819832039d9ec49926
+  → 204 No Content
+
+DELETE /api/users/6ac65e819832039d9ec49924
+  → 204 No Content
