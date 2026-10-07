@@ -1,0 +1,33 @@
+{
+  "name": "meditactive-api",
+  "version": "1.0.0",
+  "description": "API JSON RESTful per MeditActive: utenti, intervalli e obiettivi di meditazione (Node.js, Express, MongoDB).",
+  "main": "src/server.js",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start:demo": "node scripts/start-demo.js"
+  },
+  "author": "Andrea Viani",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^18.0.6",
+    "express": "^5.2.1",
+    "helmet": "^8.3.0",
+    "mongoose": "^9.11.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.3.0",
+    "supertest": "^7.3.1",
+    "vitest": "^5.0.3"
+  }
+}
