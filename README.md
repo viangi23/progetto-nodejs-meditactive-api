@@ -5,7 +5,7 @@ API REST in **Node.js** per **MeditActive**, la community di meditazione e benes
 Le API gestiscono **utenti**, **obiettivi predefiniti** e **intervalli di obiettivi** (un periodo di tempo in cui un utente si pone uno o più obiettivi), con filtri per obiettivi e per date.
 
 - **Stack**: Node.js · Express 5 · MongoDB (Mongoose 9) · Zod 4 · Helmet
-- **Test**: Vitest + supertest + mongodb-memory-server (109 test, nessuna installazione di MongoDB necessaria)
+- **Test**: Vitest + supertest + mongodb-memory-server (111 test, nessuna installazione di MongoDB necessaria)
 - **Repository**: https://github.com/viangi23/progetto-nodejs-meditactive-api
 
 ## Requisiti del progetto → dove sono soddisfatti
@@ -25,7 +25,7 @@ Le API gestiscono **utenti**, **obiettivi predefiniti** e **intervalli di obiett
 
 ## Avvio rapido
 
-Servono **Node.js 20+** (provato con 22 e 24).
+Servono **Node.js 20.19+** per avviare le API (lo richiede Mongoose 9) e **Node.js 22.12+** per i test (lo richiede Vitest). Provato con Node 22 e 24.
 
 ```bash
 npm install
@@ -89,7 +89,7 @@ src/
   middleware/         validate (Zod), errorHandler centrale
   seed/goals.js       obiettivi predefiniti
 scripts/              seed, start-demo, demo-requests
-tests/                109 test automatici
+tests/                111 test automatici
 docs/                 API.md, requests.http, esempio-esecuzione.txt
 ```
 
