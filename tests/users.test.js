@@ -177,4 +177,10 @@ describe('GET /api/users/:id/intervals', () => {
     expect(res.body).toHaveLength(2);
     expect(res.body.every((i) => i.user === a.id)).toBe(true);
   });
+
+  it('per un utente inesistente risponde 404, non una lista vuota', async () => {
+    const res = await api.get('/api/users/0123456789abcdef01234567/intervals');
+    expect(res.status).toBe(404);
+    expect(res.body.error.message).toBe('Utente non trovato');
+  });
 });
