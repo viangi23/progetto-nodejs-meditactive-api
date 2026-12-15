@@ -25,7 +25,7 @@ User  1 ───< Interval >───< Goal
 | `PUT` | `/api/users/:id` | Sostituisce `email`, `name`, `surname` | 200 | 400, 404, 409 |
 | `PATCH` | `/api/users/:id` | Modifica solo i campi indicati | 200 | 400, 404, 409 |
 | `DELETE` | `/api/users/:id` | Elimina l'utente **e i suoi intervalli** | **204** | 400, 404 |
-| `GET` | `/api/users/:id/intervals` | Intervalli dell'utente (stessi filtri di `/api/intervals`) | 200 | 400 |
+| `GET` | `/api/users/:id/intervals` | Intervalli dell'utente (stessi filtri di `/api/intervals`) | 200 | 400, 404 |
 | **Obiettivi** (sola lettura) | | | | |
 | `GET` | `/api/goals` | Elenco (`?category=&page=&limit=`) | 200 | 400 |
 | `GET` | `/api/goals/:id` | Dettaglio | 200 | 400, 404 |
@@ -61,11 +61,12 @@ User  1 ───< Interval >───< Goal
 | `goals` | intervalli che **includono** gli obiettivi indicati (id separati da virgola, oppure parametro ripetuto) | `?goals=ID1,ID2` |
 | `match` | `all` (default): devono esserci **tutti** gli obiettivi · `any`: **almeno uno** | `?goals=ID1,ID2&match=any` |
 | `startDate` | intervalli che **iniziano da quel giorno in poi** (`startDate >= valore`) | `?startDate=2026-10-01` |
-| `endDate` | intervalli che **finiscono entro quel giorno** (`endDate <= valore`) | `?endDate=2026-12-31` |
+| `endDate` | intervalli che **finiscono entro quel giorno**, compreso tutto il giorno indicato (`endDate <= 23:59:59.999` di quel giorno; se si indica anche l'ora, vale l'ora esatta) | `?endDate=2026-12-31` |
 | `user` | solo gli intervalli di un utente | `?user=ID` |
 | `page`, `limit` | paginazione (default 1 e 50, massimo 100) | `?page=2&limit=10` |
 
 I filtri si combinano. Con `startDate` **e** `endDate` si ottengono gli intervalli compresi nel periodo.
+Le date senza fuso orario sono in **UTC** (`2026-10-31` = 31 ottobre, ora di Greenwich).
 La risposta contiene l'header **`X-Total-Count`** con il numero totale di risultati (prima della paginazione).
 I parametri sconosciuti o non validi restituiscono `400`.
 

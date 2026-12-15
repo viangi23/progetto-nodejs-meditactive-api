@@ -228,6 +228,15 @@ describe('GET /api/intervals — elenco e filtri', () => {
     expect(ids(await api.get('/api/intervals?endDate=2026-11-30'))).toEqual([a.id, b.id]);
   });
 
+  it('una data di fine senza ora include tutto quel giorno', async () => {
+    const evening = await createInterval(api, { startDate: '2026-10-05T07:00:00Z', endDate: '2026-10-31T18:00:00Z', user: user.id });
+
+    expect(ids(await api.get('/api/intervals?endDate=2026-10-31'))).toEqual([a.id, evening.id]);
+    expect(ids(await api.get('/api/intervals?endDate=2026-10-30'))).toEqual([]);
+    // con l'ora indicata il confine resta quello preciso
+    expect(ids(await api.get('/api/intervals?endDate=2026-10-31T12:00:00Z'))).toEqual([a.id]);
+  });
+
   it('data di inizio e di fine insieme: intervalli compresi nel periodo', async () => {
     expect(ids(await api.get('/api/intervals?startDate=2026-10-15&endDate=2026-12-31'))).toEqual([b.id, c.id]);
     expect(ids(await api.get('/api/intervals?startDate=2026-10-01&endDate=2026-10-31'))).toEqual([a.id]);

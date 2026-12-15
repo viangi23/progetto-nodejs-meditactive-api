@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isoDate, objectId, pagination } from './common.js';
+import { isoDate, isoDateEndOfDay, objectId, pagination } from './common.js';
 
 const goalIds = z
   .array(objectId)
@@ -31,7 +31,7 @@ export const listIntervalsQuery = z.strictObject({
   goals: goalsFilter.optional(),
   match: z.enum(['all', 'any']).default('all'),
   startDate: isoDate.optional(),
-  endDate: isoDate.optional(),
+  endDate: isoDateEndOfDay.optional(), // senza ora: tutto quel giorno
   ...pagination,
 });
 
