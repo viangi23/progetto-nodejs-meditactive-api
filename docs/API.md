@@ -48,7 +48,7 @@ User  1 ───< Interval >───< Goal
 | `200 OK` | lettura o modifica riuscita |
 | `201 Created` | risorsa creata (header `Location` con il suo URL) |
 | `204 No Content` | eliminazione riuscita (nessun corpo) |
-| `400 Bad Request` | dati non validi, id malformato, filtro sconosciuto, JSON non valido, utente/obiettivo indicato nel corpo che non esiste |
+| `400 Bad Request` | dati non validi, id malformato, filtro sconosciuto, JSON non valido, indirizzo codificato male (es. `/api/users/%`), utente/obiettivo indicato nel corpo che non esiste |
 | `404 Not Found` | risorsa o rotta inesistente |
 | `409 Conflict` | email già registrata |
 | `413 Payload Too Large` | corpo oltre i 10 KB |
