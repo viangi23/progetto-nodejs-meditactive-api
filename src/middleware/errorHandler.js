@@ -11,8 +11,8 @@ export function notFound(req, _res, next) {
  * Gestore centrale degli errori: ogni errore diventa una risposta JSON con lo status giusto
  *   { "error": { "status": 400, "message": "...", "details": [...] } }
  * Gli errori imprevisti (500) non rivelano mai dettagli interni al client.
+ * Express riconosce un gestore di errori dai QUATTRO parametri: `_next` serve anche se non si usa.
  */
-// eslint-disable-next-line no-unused-vars
 export function errorHandler(error, _req, res, _next) {
   const { status, message, details } = toHttpError(error);
 
