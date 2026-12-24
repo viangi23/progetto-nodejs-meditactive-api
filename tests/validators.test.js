@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIntervalFilter } from '../src/controllers/intervalController.js';
+import { buildIntervalFilter } from '../src/services/intervalService.js';
 import { isoDate, objectId } from '../src/validators/common.js';
 import { createIntervalBody, listIntervalsQuery } from '../src/validators/interval.js';
 import { createUserBody } from '../src/validators/user.js';

@@ -178,6 +178,22 @@ describe('GET /api/users/:id/intervals', () => {
     expect(res.body.every((i) => i.user === a.id)).toBe(true);
   });
 
+  it('accetta gli stessi filtri e la paginazione, ma non un altro utente', async () => {
+    const a = await createUser(api, { email: 'a@example.com' });
+    const b = await createUser(api, { email: 'b@example.com' });
+    await createInterval(api, { startDate: '2026-10-01', endDate: '2026-10-07', user: a.id });
+    const november = await createInterval(api, { startDate: '2026-11-01', endDate: '2026-11-07', user: a.id });
+
+    const filtered = await api.get(`/api/users/${a.id}/intervals?startDate=2026-11-01`);
+    expect(filtered.body.map((i) => i.id)).toEqual([november.id]);
+
+    const page = await api.get(`/api/users/${a.id}/intervals?limit=1`);
+    expect(page.body).toHaveLength(1);
+    expect(page.headers['x-total-count']).toBe('2');
+
+    expect((await api.get(`/api/users/${a.id}/intervals?user=${b.id}`)).status).toBe(400);
+  });
+
   it('per un utente inesistente risponde 404, non una lista vuota', async () => {
     const res = await api.get('/api/users/0123456789abcdef01234567/intervals');
     expect(res.status).toBe(404);

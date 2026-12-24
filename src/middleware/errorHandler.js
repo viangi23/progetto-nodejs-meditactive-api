@@ -11,8 +11,8 @@ export function notFound(req, _res, next) {
  * Gestore centrale degli errori: ogni errore diventa una risposta JSON con lo status giusto
  *   { "error": { "status": 400, "message": "...", "details": [...] } }
  * Gli errori imprevisti (500) non rivelano mai dettagli interni al client.
+ * Express riconosce un gestore di errori dai QUATTRO parametri: `_next` serve anche se non si usa.
  */
-// eslint-disable-next-line no-unused-vars
 export function errorHandler(error, _req, res, _next) {
   const { status, message, details } = toHttpError(error);
 
@@ -54,6 +54,12 @@ function toHttpError(error) {
     const field = Object.keys(error.keyPattern ?? {})[0];
     const messages = { email: 'Esiste già un utente con questa email', title: 'Esiste già un obiettivo con questo titolo' };
     return { status: 409, message: messages[field] ?? 'Esiste già una risorsa con gli stessi dati' };
+  }
+
+  // Indirizzo con una codifica non valida (es. /api/users/%). L'errore del router di Express ha status 400
+  // ma non `expose`, quindi va riconosciuto a parte: altrimenti diventerebbe un 500.
+  if (error instanceof URIError && error.status === 400) {
+    return { status: 400, message: "L'indirizzo della richiesta non è codificato correttamente" };
   }
 
   // Errori dei middleware di Express (es. JSON malformato, corpo troppo grande)

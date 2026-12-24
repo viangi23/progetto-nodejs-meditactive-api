@@ -8,7 +8,13 @@ async function main() {
   const goals = await seedGoals(); // garantisce che gli obiettivi predefiniti esistano
   console.log(`Database connesso (${goals} obiettivi predefiniti disponibili)`);
 
-  const server = createApp().listen(config.port, () => {
+  // In Express 5 questa funzione viene chiamata anche se il server NON parte (es. porta occupata):
+  // in quel caso riceve l'errore, e il processo va chiuso invece di restare aperto senza servire nessuno.
+  const server = createApp().listen(config.port, (error) => {
+    if (error) {
+      exitWithError(error);
+      return;
+    }
     console.log(`MeditActive API in ascolto su http://localhost:${config.port}`);
   });
 
@@ -24,7 +30,11 @@ async function main() {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
 
-main().catch((error) => {
-  console.error('Avvio non riuscito:', error.message);
+/** Avvio fallito: lo scrive nel log e chiude il processo con un codice di errore. */
+function exitWithError(error) {
+  const reason = error.code === 'EADDRINUSE' ? `la porta ${config.port} è già in uso` : error.message;
+  console.error('Avvio non riuscito:', reason);
   process.exit(1);
-});
+}
+
+main().catch(exitWithError);

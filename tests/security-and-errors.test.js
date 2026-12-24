@@ -63,6 +63,12 @@ describe('Gestione degli errori e sicurezza HTTP', () => {
     expect(res.body.error.message).toMatch(/JSON/);
   });
 
+  it.each(['/api/users/%', '/api/intervals/%E0%A4%A', '/api/users/%/intervals'])('indirizzo codificato male (%s): 400, non 500', async (path) => {
+    const res = await api.get(path);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: { status: 400, message: expect.stringMatching(/indirizzo/) } });
+  });
+
   it('corpo mancante o non JSON: 400 (non 500)', async () => {
     expect((await api.post('/api/users')).status).toBe(400);
     expect((await api.post('/api/users').set('Content-Type', 'text/plain').send('ciao')).status).toBe(400);
