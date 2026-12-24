@@ -242,6 +242,12 @@ describe('GET /api/intervals — elenco e filtri', () => {
     expect(ids(await api.get('/api/intervals?startDate=2026-10-01&endDate=2026-10-31'))).toEqual([a.id]);
   });
 
+  it('X-Total-Count conta tutti i risultati del filtro, non solo la pagina', async () => {
+    const res = await api.get(`/api/intervals?goals=${goals[1].id}&match=any&startDate=2026-10-15&limit=1`);
+    expect(ids(res)).toEqual([b.id]);
+    expect(res.headers['x-total-count']).toBe('2'); // b e c: a inizia prima
+  });
+
   it('combina i filtri (obiettivo + data + utente)', async () => {
     const res = await api.get(`/api/intervals?goals=${goals[1].id}&startDate=2026-11-01&user=${user.id}`);
     expect(ids(res)).toEqual([b.id]);

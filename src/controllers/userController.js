@@ -1,9 +1,9 @@
 import * as userService from '../services/userService.js';
+import { sendPage } from '../utils/pages.js';
 
 /** GET /api/users — elenco paginato (header X-Total-Count con il totale). */
 export async function listUsers(req, res) {
-  const { items, total } = await userService.listUsers(req.valid.query);
-  res.set('X-Total-Count', String(total)).json(items);
+  sendPage(res, await userService.listUsers(req.valid.query));
 }
 
 /** POST /api/users — crea un utente: 201 Created + header Location. */
@@ -17,13 +17,8 @@ export async function getUser(req, res) {
   res.json(await userService.getUser(req.valid.params.id));
 }
 
-/** PUT /api/users/:id — sostituisce email, nome e cognome. */
-export async function replaceUser(req, res) {
-  res.json(await userService.updateUser(req.valid.params.id, req.valid.body));
-}
-
-/** PATCH /api/users/:id — modifica solo i campi indicati. */
-export async function patchUser(req, res) {
+/** PUT e PATCH /api/users/:id — la differenza tra i due la fa lo schema Zod della rotta. */
+export async function updateUser(req, res) {
   res.json(await userService.updateUser(req.valid.params.id, req.valid.body));
 }
 

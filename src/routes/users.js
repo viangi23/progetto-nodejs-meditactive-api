@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createUser, deleteUser, getUser, listUsers, patchUser, replaceUser } from '../controllers/userController.js';
+import { createUser, deleteUser, getUser, listUsers, updateUser } from '../controllers/userController.js';
 import { listUserIntervals } from '../controllers/intervalController.js';
 import { validate } from '../middleware/validate.js';
 import { idParams } from '../validators/common.js';
@@ -11,8 +11,8 @@ const router = Router();
 router.get('/', validate({ query: listUsersQuery }), listUsers);
 router.post('/', validate({ body: createUserBody }), createUser);
 router.get('/:id', validate({ params: idParams }), getUser);
-router.put('/:id', validate({ params: idParams, body: replaceUserBody }), replaceUser);
-router.patch('/:id', validate({ params: idParams, body: patchUserBody }), patchUser);
+router.put('/:id', validate({ params: idParams, body: replaceUserBody }), updateUser);
+router.patch('/:id', validate({ params: idParams, body: patchUserBody }), updateUser);
 router.delete('/:id', validate({ params: idParams }), deleteUser);
 
 // Risorsa annidata: gli intervalli di un utente (/api/users/:id/intervals?goals=...&startDate=...)

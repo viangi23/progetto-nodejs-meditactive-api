@@ -3,13 +3,17 @@ import { Goal } from '../models/Goal.js';
 import { Interval } from '../models/Interval.js';
 import { User } from '../models/User.js';
 import { HttpError } from '../utils/HttpError.js';
+import { orNotFound } from '../utils/orNotFound.js';
+import { findPage } from '../utils/pages.js';
+import { getGoal } from './goalService.js';
+import { assertUserExists } from './userService.js';
 
 /**
  * Regole e query degli intervalli. Qui non si parla di richieste e risposte HTTP: si ricevono dati
  * già validati e si restituiscono documenti. Se qualcosa non va si lancia un HttpError.
  */
 
-const notFound = () => HttpError.notFound('Intervallo non trovato');
+const NOT_FOUND = 'Intervallo non trovato';
 
 /** Carica un intervallo con gli obiettivi "espansi" (oggetti completi invece dei soli id). */
 const findWithGoals = (id) => Interval.findById(id).populate('goals');
@@ -50,25 +54,19 @@ export function buildIntervalFilter({ user, goals, match, startDate, endDate }) 
 }
 
 /** Una pagina di intervalli che rispettano i filtri, con il totale. */
-export async function listIntervals({ page, limit, ...params }) {
-  const filter = buildIntervalFilter(params);
-  const [items, total] = await Promise.all([
-    Interval.find(filter).sort({ startDate: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).populate('goals'),
-    Interval.countDocuments(filter),
-  ]);
-  return { items, total };
+export function listIntervals({ page, limit, ...params }) {
+  const query = Interval.find(buildIntervalFilter(params)).sort({ startDate: 1, _id: 1 }).populate('goals');
+  return findPage(query, { page, limit });
 }
 
 /** Come `listIntervals`, ma per un solo utente. Se l'utente non esiste è un 404: una lista vuota farebbe pensare che non abbia intervalli. */
 export async function listUserIntervals(userId, query) {
-  if (!(await User.exists({ _id: userId }))) throw HttpError.notFound('Utente non trovato');
+  await assertUserExists(userId);
   return listIntervals({ ...query, user: userId });
 }
 
-export async function getInterval(id) {
-  const interval = await findWithGoals(id);
-  if (!interval) throw notFound();
-  return interval;
+export function getInterval(id) {
+  return orNotFound(findWithGoals(id), NOT_FOUND);
 }
 
 export async function createInterval(data) {
@@ -79,8 +77,7 @@ export async function createInterval(data) {
 
 /** Modifica i campi indicati: la validazione delle date tiene conto dei valori già salvati. */
 export async function updateInterval(id, changes) {
-  const interval = await Interval.findById(id);
-  if (!interval) throw notFound();
+  const interval = await orNotFound(Interval.findById(id), NOT_FOUND);
 
   await assertReferencesExist(changes);
   interval.set(changes);
@@ -90,23 +87,19 @@ export async function updateInterval(id, changes) {
 }
 
 export async function deleteInterval(id) {
-  const interval = await Interval.findByIdAndDelete(id);
-  if (!interval) throw notFound();
+  await orNotFound(Interval.findByIdAndDelete(id), NOT_FOUND);
 }
 
 /** Associa un obiettivo a un intervallo. È idempotente: ripeterla non crea duplicati ($addToSet). */
 export async function addGoal(id, goalId) {
-  if (!(await Goal.exists({ _id: goalId }))) throw HttpError.notFound('Obiettivo non trovato');
-
-  const updated = await Interval.findByIdAndUpdate(id, { $addToSet: { goals: goalId } }, { returnDocument: 'after' }).populate('goals');
-  if (!updated) throw notFound();
-  return updated;
+  await getGoal(goalId); // se l'obiettivo non esiste è già un 404
+  const update = Interval.findByIdAndUpdate(id, { $addToSet: { goals: goalId } }, { returnDocument: 'after' }).populate('goals');
+  return orNotFound(update, NOT_FOUND);
 }
 
 /** Toglie un obiettivo da un intervallo; se non era associato è un errore, non un successo silenzioso. */
 export async function removeGoal(id, goalId) {
-  const interval = await Interval.findById(id);
-  if (!interval) throw notFound();
+  const interval = await orNotFound(Interval.findById(id), NOT_FOUND);
 
   const isAssociated = interval.goals.some((goal) => goal.toString() === goalId);
   if (!isAssociated) throw HttpError.notFound('Questo obiettivo non è associato all\'intervallo');

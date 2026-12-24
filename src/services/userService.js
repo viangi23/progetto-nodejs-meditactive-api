@@ -1,24 +1,24 @@
 import { Interval } from '../models/Interval.js';
 import { User } from '../models/User.js';
-import { HttpError } from '../utils/HttpError.js';
+import { orNotFound } from '../utils/orNotFound.js';
+import { findPage } from '../utils/pages.js';
 
 /** Regole e query degli utenti. */
 
-const notFound = () => HttpError.notFound('Utente non trovato');
+const NOT_FOUND = 'Utente non trovato';
 
 /** Una pagina di utenti, dal primo iscritto, con il totale. */
-export async function listUsers({ page, limit }) {
-  const [items, total] = await Promise.all([
-    User.find().sort({ createdAt: 1, _id: 1 }).skip((page - 1) * limit).limit(limit),
-    User.countDocuments(),
-  ]);
-  return { items, total };
+export function listUsers({ page, limit }) {
+  return findPage(User.find().sort({ createdAt: 1, _id: 1 }), { page, limit });
 }
 
-export async function getUser(id) {
-  const user = await User.findById(id);
-  if (!user) throw notFound();
-  return user;
+export function getUser(id) {
+  return orNotFound(User.findById(id), NOT_FOUND);
+}
+
+/** Per chi deve solo sapere se l'utente c'è: se manca lancia un 404. */
+export async function assertUserExists(id) {
+  await orNotFound(User.exists({ _id: id }), NOT_FOUND);
 }
 
 export function createUser(data) {
@@ -34,7 +34,6 @@ export async function updateUser(id, changes) {
 
 /** Elimina l'utente e i suoi intervalli, per non lasciarne di "orfani". */
 export async function deleteUser(id) {
-  const user = await User.findByIdAndDelete(id);
-  if (!user) throw notFound();
+  await orNotFound(User.findByIdAndDelete(id), NOT_FOUND);
   await Interval.deleteMany({ user: id });
 }

@@ -1,9 +1,9 @@
 import * as goalService from '../services/goalService.js';
+import { sendPage } from '../utils/pages.js';
 
 /** GET /api/goals — elenco degli obiettivi predefiniti (filtro opzionale ?category=). */
 export async function listGoals(req, res) {
-  const { items, total } = await goalService.listGoals(req.valid.query);
-  res.set('X-Total-Count', String(total)).json(items);
+  sendPage(res, await goalService.listGoals(req.valid.query));
 }
 
 /** GET /api/goals/:id */

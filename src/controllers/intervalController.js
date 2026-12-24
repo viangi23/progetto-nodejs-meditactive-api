@@ -1,18 +1,17 @@
 import * as intervalService from '../services/intervalService.js';
+import { sendPage } from '../utils/pages.js';
 
 // Ogni controller fa solo tre passi: legge i dati validati, chiama il servizio, risponde.
 
 /** GET /api/intervals — elenco con filtri e paginazione. */
 export async function listIntervals(req, res) {
-  const { items, total } = await intervalService.listIntervals(req.valid.query);
-  res.set('X-Total-Count', String(total)).json(items);
+  sendPage(res, await intervalService.listIntervals(req.valid.query));
 }
 
 /** GET /api/users/:id/intervals — intervalli di un utente, con gli stessi filtri. */
 export async function listUserIntervals(req, res) {
   const { params, query } = req.valid;
-  const { items, total } = await intervalService.listUserIntervals(params.id, query);
-  res.set('X-Total-Count', String(total)).json(items);
+  sendPage(res, await intervalService.listUserIntervals(params.id, query));
 }
 
 /** POST /api/intervals */
