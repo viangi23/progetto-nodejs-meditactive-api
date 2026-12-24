@@ -1,13 +1,14 @@
 import { z } from 'zod';
+import { LIMITS, MESSAGES } from '../constants.js';
 import { isoDate, isoDateEndOfDay, objectId, pagination } from './common.js';
 
 const goalIds = z
   .array(objectId)
-  .max(50, 'Troppi obiettivi')
+  .max(LIMITS.goalsPerInterval, MESSAGES.tooManyGoals)
   .refine((ids) => new Set(ids).size === ids.length, 'Gli obiettivi non possono essere ripetuti');
 
 const endNotBeforeStart = (data) => !data.startDate || !data.endDate || data.endDate >= data.startDate;
-const endNotBeforeStartMessage = { message: 'La data di fine non può precedere la data di inizio', path: ['endDate'] };
+const endNotBeforeStartMessage = { message: MESSAGES.endBeforeStart, path: ['endDate'] };
 
 export const createIntervalBody = z
   .strictObject({ startDate: isoDate, endDate: isoDate, user: objectId, goals: goalIds.default([]) })
@@ -24,7 +25,7 @@ export const patchIntervalBody = z
 const goalsFilter = z
   .union([z.string(), z.array(z.string())]) // ?goals=a,b  oppure  ?goals=a&goals=b
   .transform((value) => (Array.isArray(value) ? value : [value]).flatMap((part) => part.split(',')).map((part) => part.trim()).filter(Boolean))
-  .pipe(z.array(objectId).max(50));
+  .pipe(z.array(objectId).max(LIMITS.goalsPerInterval, MESSAGES.tooManyGoals));
 
 export const listIntervalsQuery = z.strictObject({
   user: objectId.optional(),

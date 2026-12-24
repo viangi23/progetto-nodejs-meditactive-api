@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
+import { EMAIL_PATTERN, LIMITS, MESSAGES } from '../constants.js';
 import { jsonPlugin } from '../utils/jsonPlugin.js';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Utente dell'app: email, nome e cognome. */
 const userSchema = new mongoose.Schema(
@@ -12,10 +11,21 @@ const userSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
       unique: true, // indice univoco: due utenti non possono avere la stessa email
-      match: [EMAIL_PATTERN, "L'email non è valida"],
+      match: [EMAIL_PATTERN, MESSAGES.emailInvalid],
+      maxlength: [LIMITS.emailLength, MESSAGES.emailTooLong],
     },
-    name: { type: String, required: [true, 'Il nome è obbligatorio'], trim: true, maxlength: 80 },
-    surname: { type: String, required: [true, 'Il cognome è obbligatorio'], trim: true, maxlength: 80 },
+    name: {
+      type: String,
+      required: [true, MESSAGES.nameRequired],
+      trim: true,
+      maxlength: [LIMITS.nameLength, MESSAGES.nameTooLong],
+    },
+    surname: {
+      type: String,
+      required: [true, MESSAGES.surnameRequired],
+      trim: true,
+      maxlength: [LIMITS.nameLength, MESSAGES.surnameTooLong],
+    },
   },
   { timestamps: true },
 );
