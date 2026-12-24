@@ -56,6 +56,12 @@ function toHttpError(error) {
     return { status: 409, message: messages[field] ?? 'Esiste già una risorsa con gli stessi dati' };
   }
 
+  // Indirizzo con una codifica non valida (es. /api/users/%). L'errore del router di Express ha status 400
+  // ma non `expose`, quindi va riconosciuto a parte: altrimenti diventerebbe un 500.
+  if (error instanceof URIError && error.status === 400) {
+    return { status: 400, message: "L'indirizzo della richiesta non è codificato correttamente" };
+  }
+
   // Errori dei middleware di Express (es. JSON malformato, corpo troppo grande)
   if (error?.status >= 400 && error.status < 500 && error.expose) {
     const message = error.type === 'entity.parse.failed' ? 'Il corpo della richiesta non è un JSON valido' : error.message;
