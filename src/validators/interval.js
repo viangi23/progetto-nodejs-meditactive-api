@@ -35,4 +35,7 @@ export const listIntervalsQuery = z.strictObject({
   ...pagination,
 });
 
+/** /api/users/:id/intervals: gli stessi filtri, ma l'utente è già nell'indirizzo. */
+export const listUserIntervalsQuery = listIntervalsQuery.omit({ user: true });
+
 export const intervalGoalParams = z.strictObject({ id: objectId, goalId: objectId });

@@ -59,6 +59,12 @@ export async function listIntervals({ page, limit, ...params }) {
   return { items, total };
 }
 
+/** Come `listIntervals`, ma per un solo utente. Se l'utente non esiste è un 404: una lista vuota farebbe pensare che non abbia intervalli. */
+export async function listUserIntervals(userId, query) {
+  if (!(await User.exists({ _id: userId }))) throw HttpError.notFound('Utente non trovato');
+  return listIntervals({ ...query, user: userId });
+}
+
 export async function getInterval(id) {
   const interval = await findWithGoals(id);
   if (!interval) throw notFound();

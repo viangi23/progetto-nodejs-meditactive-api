@@ -8,6 +8,13 @@ export async function listIntervals(req, res) {
   res.set('X-Total-Count', String(total)).json(items);
 }
 
+/** GET /api/users/:id/intervals — intervalli di un utente, con gli stessi filtri. */
+export async function listUserIntervals(req, res) {
+  const { params, query } = req.valid;
+  const { items, total } = await intervalService.listUserIntervals(params.id, query);
+  res.set('X-Total-Count', String(total)).json(items);
+}
+
 /** POST /api/intervals */
 export async function createInterval(req, res) {
   const interval = await intervalService.createInterval(req.valid.body);
